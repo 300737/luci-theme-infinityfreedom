@@ -1,0 +1,1041 @@
+/* Edge adds a second reveal eye after typing. Keep our accessible button
+   without disabling autofill or password-manager integrations. */
+.authentication-bg #password::-ms-reveal{display:none}
+
+/* Brand assets follow their carrying surface. All current sidebar/logo
+   walls are dark, including the light palette's navy anchor wall. Only
+   content surfaces (login card / toast) switch to the light-background art. */
+.ng-brand-on-light{display:none!important}
+body[data-if-palette="luminousblue-light"] .auth-logo .ng-brand-on-dark,
+body[data-if-palette="luminousblue-light"] .toast-header .ng-brand-on-dark{display:none!important}
+body[data-if-palette="luminousblue-light"] .auth-logo .ng-brand-on-light,
+body[data-if-palette="luminousblue-light"] .toast-header .ng-brand-on-light{display:inline-block!important}
+.logo-box .logo-lg img{width:200px;max-width:calc(100% - 24px);height:auto;object-fit:contain}
+.logo-box .logo-sm img{width:40px;height:40px;object-fit:contain}
+.auth-logo .logo img{width:240px;max-width:100%;height:auto;object-fit:contain}
+
+:root{--ng-font-monospace:'Lucida Sans Typewriter','Droid-Sans-Mono','Consolas','Courier New',Courier,'Microsoft Yahei',monospace}::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:rgba(50,50,50,.65);border-radius:2px}::-webkit-scrollbar-thumb{border-radius:2px;background:rgba(238,238,238,.5)}::-webkit-scrollbar-thumb:window-inactive{background:#eee}body::-webkit-scrollbar-track{background:rgba(50,50,50,1);border-radius:2px}body::-webkit-scrollbar-thumb{border-radius:2px;background:rgba(238,238,238,.85)}.hidden{display:none}body:not(.logged-out) .Line:after{position:absolute;bottom:-.75rem;top:70px;left:0;right:0;content:"";height:3px;border-radius:5px 5px 0 0;z-index:1;background:linear-gradient(70deg,#0ebeff,#ffdd40,#ae63e4,#47cf73)}.loadingCover{position:fixed;width:100%;height:100%;z-index:1000;display:block;background:#37424c;top:0}.loadingCover>div{display:block;text-align:center;position:relative;top:50%;transform:translateY(-50%);margin:0 auto;color:#fff;font-size:2.5rem}body{background-image:url(../images/backgrounds/12.jpg);background-position:top center;background-repeat:no-repeat;background-attachment:fixed;background-size:cover;background-color:var(--bs-body-bg)}.cbi-value-description{display:inline}.cbi-value-field{padding-top:calc(.45rem + 1px);padding-bottom:calc(.45rem + 1px);margin-bottom:0;font-size:inherit;line-height:1.5}tr.cbi-section-table-row>td{vertical-align:middle}#content_syslog{font-family:var(--ng-font-monospace)}#content_syslog>textarea.form-control{color:#a9b7c6}textarea.cbi-input-textarea{font-family:var(--ng-font-monospace);color:#a9b7c6}input.form-control[type=password],input.form-control[type=text]{width:80%;display:inline-block}input.form-control-login[type=text]{width:100%;display:inline-block;margin-left:0!important;margin-right:0!important}.card{background-color:rgba(54,64,74,.9)}.content-page-login{margin-left:0}div.page-title-box>div{display:flex;justify-content:left;align-items:center}div.page-title-box>div>span{display:block}#homelede_page_desc{max-width:50vw;height:1.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}table.cbi-section-table{margin-top:0!important;margin-left:0!important;margin-right:0!important;margin-bottom:1.5rem!important}.cbi-section-table .cbi-section-table-titles .cbi-section-table-cell{width:auto!important}.ifacebox{border:0 solid #07223e;background-color:rgba(44,50,57,.6);display:inline-flex;flex-direction:column;line-height:1.2em;min-width:100px}.ifacebox-head{padding:.25em;background:#eee;display:flex;justify-content:center;align-items:center}div.ifacebox-head>strong{color:#fff;display:flex}.ifacebox-body{display:flex;padding:.25em;flex-direction:column;justify-content:center;align-items:center}div#add_link_div{box-shadow:0 .75rem 6rem rgba(56,65,74,.03);margin-bottom:24px;background-color:rgba(54,64,74,.9)!important}.zonebadge{color:#37424c}.zonebadge-empty{color:#fff!important}#homelede_page_desc_popup{position:fixed;top:10vh;left:30vw;width:50vw;z-index:1000;box-shadow:0 4px 8px rgba(255,255,255,.2)}
+/* LuCI 24.10 client views (view/status/include/*) emit .cbi-progressbar
+   elements whose entire look is theme-provided (bootstrap ships this in
+   cascade.css; this theme never had one - the legacy Lua overview used
+   inline styles + #memtotal-style id rules). Match the legacy memory bar:
+   dark track, striped blue fill, centered white value text. */
+div.cbi-progressbar{position:relative;display:block;width:100%;min-width:170px;height:22px;margin:0;background-color:#424e5a;border-radius:.25rem;overflow:hidden}
+div.cbi-progressbar>div{position:absolute;top:0;left:0;bottom:0;width:0%;border-radius:.25rem;background-color:#348cd4;transition:width .6s ease;background-image:linear-gradient(45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent);background-size:.75rem .75rem;animation:1s linear infinite progress-bar-stripes}
+div.cbi-progressbar::after{content:attr(title);position:absolute;left:0;top:0;bottom:0;right:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* LuCI 24.10 status widgets (view/status/include/15_ports.js, 30_network.js)
+   emit .ifacebox / .cbi-tooltip markup whose entire look is theme CSS
+   (bootstrap ships this in cascade.css; this theme only ever styled the
+   legacy Lua overview by id selectors). Style for the dark card look:
+
+   - tooltips: absolutely positioned off-screen, shown on hover
+     (bootstrap cascade.css parity) - without this they render inline
+     and blow up the port boxes to ~500px tall
+   - ifacebox: dark track boxes matching .card (#36404a @ .9), light
+     head bar, muted body text; strong labels readable (ng.css paints
+     all strong white which is invisible on the light head) */
+.cbi-tooltip{position:absolute;z-index:1000;left:-10000px;box-shadow:0 0 3px #444;border-radius:3px;background:#22282e;color:#c0cbd4;padding:2px 5px;white-space:pre;opacity:0;transition:opacity .25s ease-in}
+.cbi-tooltip-container:hover .cbi-tooltip:not(:empty){left:auto;opacity:1;transition:opacity .25s ease-in}
+
+div.ifacebox{background-color:rgba(54,64,74,.6);border:1px solid rgba(255,255,255,.08);border-radius:.25rem;overflow:hidden;align-self:start;min-width:100px}
+div.ifacebox .ifacebox-head{background:#3d4a56;color:#c0cbd4;padding:.35rem .5rem;font-size:.85rem;border-radius:0}
+div.ifacebox .ifacebox-body{color:#94a0ad;padding:.5rem;font-size:.85rem;line-height:1.5}
+div.ifacebox .ifacebox-head strong{color:#fff}
+div.ifacebox .ifacebox-body strong{color:#c0cbd4;font-weight:600}
+div.ifacebox img{filter:brightness(0) invert(1);opacity:.85;vertical-align:middle}
+div.ifacebox .zonebadge{border-radius:2px}
+
+/* device-info badges rendered inline inside widget boxes
+   (30_network.js upstream box) - subtle dark chip look; the
+   cbi-tooltip.ifacebadge variants keep their tooltip behavior
+   (same palette, so no special-casing needed) */
+.ifacebadge{display:inline-flex;align-items:center;gap:.25em;background:rgba(34,40,46,.85);border:1px solid rgba(255,255,255,.08);border-radius:3px;padding:2px 6px;color:#c0cbd4;font-size:.8rem}
+.ifacebadge img{width:16px;height:16px}
+
+/* JS-built tables (view/status/include/*.js widgets, status/processes
+   via LuCI table.js, ...) emit table > tr > td directly, without a
+   tbody - the HTML parser only inserts tbody for parsed markup, never
+   for createElement. bootstrap's cell padding rule
+   (.table > :not(caption) > * > *) needs the tbody layer and does not
+   match, so cells fall back to the UA default 1px padding (values hug
+   the table edge), while the same bootstrap rule overreaches one level
+   deeper and pads the td's element children as if they were cells.
+   Direct-child tr selectors can only ever match tbody-less tables
+   (a parser-inserted tbody always sits between table and tr), so this
+   is inherently self-scoping: real parsed .table markup elsewhere is
+   untouched. */
+table.table > tr > td,
+table.table > tr > th{padding:.85rem .85rem;vertical-align:middle;border-bottom:1px solid #424e5a}
+/* cancel the overreach for content elements only - controls carry
+   their own padding (.form-control .45rem .9rem, .btn, ...); zeroing
+   them flattens inputs to a 22px sliver next to 36px buttons
+   (network/diagnostics puts its three traceroute/ping inputs directly
+   in td). Excluded from the cancel, controls would still lose to the
+   bootstrap overreach itself (.table > :not(caption) > * > * is
+   (0,1,1), .form-control only (0,1,0)), so re-assert the form-control
+   padding at winning specificity below. */
+table.table > tr > td > :not(input):not(select):not(textarea):not(button):not(.btn):not(.cbi-button):not(.form-control),
+table.table > tr > th > :not(input):not(select):not(textarea):not(button):not(.btn):not(.cbi-button):not(.form-control){padding:0}
+table.table > tr > td > .form-control,
+table.table > tr > th > .form-control{padding:.45rem .9rem}
+
+/* LuCI JS views put grid col-N classes on table cells (realtime
+   connections: th.col-2/col-7/col-4 ...). In LuCI's own themes these
+   are flex proportions, but this theme ships twitter bootstrap, where
+   .col-7 is a grid class with width:58.33% - injected into a table
+   cell it grabs a huge width unrelated to content (source-address
+   column 273px for ~130px of text). Neutralize grid sizing inside
+   .table so table-layout:auto sizes columns by content; grid usage
+   outside tables (real flex/grid layouts) is unaffected. */
+.table th[class*="col-"],
+.table td[class*="col-"]{width:auto;flex:0 0 auto}
+
+/* cbi tab panels (form.js renders one div[data-tab] per tab, the
+   active one flagged data-tab-active="true"). Without these rules
+   every panel renders stacked and tab clicks change nothing visibly -
+   bootstrap cascade.css parity. */
+[data-tab-title]{height:0;opacity:0;overflow:hidden;padding-top:0;padding-bottom:0}
+[data-tab-active="true"]{opacity:1;height:auto;overflow:visible;padding-top:1.5rem;padding-bottom:1.5rem;transition:opacity .25s ease-in}
+
+/* LuCI 24.10 client-side dropdown widget (div.cbi-dropdown) and
+   dynamic list (div.cbi-dynlist). The theme has no rules for them
+   (legacy views used native <select>), so they render as transparent
+   stacked blocks. Ported from bootstrap cascade.css, dark palette. */
+
+.cbi-dropdown{display:inline-flex !important;cursor:pointer;height:auto;position:relative;padding:0 !important;min-width:210px;max-width:400px;width:auto}
+.cbi-dropdown:not(.btn):not(.cbi-button){background:linear-gradient(#3b4651 0%,#333d47 100%);border:1px solid #424e5a;border-radius:3px;color:#c0cbd4;font-size:13px;min-height:30px}
+.cbi-dropdown img{max-height:1.6em;width:auto}
+.cbi-dropdown > ul{margin:0 !important;padding:0;list-style:none;overflow-x:hidden;overflow-y:hidden;display:flex;width:100%}
+.cbi-dropdown > ul.preview{display:none}
+.cbi-dropdown > .open,.cbi-dropdown > .more{flex-grow:0;flex-shrink:0;display:flex;flex-direction:column;justify-content:center;text-align:center;line-height:2em;padding:0 .3em;color:#94a0ad}
+.cbi-dropdown > .more,.cbi-dropdown:not(.btn):not(.cbi-button) > ul > li[placeholder]{color:#94a0ad;display:none}
+.cbi-dropdown > ul > li{display:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:1;flex-grow:1;align-items:center;align-self:center;color:inherit}
+.cbi-dropdown > ul.dropdown > li,.cbi-dropdown:not(.btn):not(.cbi-button) > ul > li{min-height:20px;padding:.25em;color:#c0cbd4}
+.cbi-dropdown > ul > li .hide-open{display:block;display:initial}
+.cbi-dropdown > ul > li .hide-close{display:none}
+.cbi-dropdown > ul > li[display]:not([display="0"]){border-left:1px solid #424e5a}
+.cbi-dropdown[empty] > ul{max-width:1px}
+.cbi-dropdown > ul > li > form{display:none;margin:0;padding:0;pointer-events:none}
+.cbi-dropdown > ul > li img{vertical-align:middle;margin-right:.25em}
+.cbi-dropdown > ul > li input[type="text"]{height:20px}
+.cbi-dropdown[open]{position:relative}
+.cbi-dropdown[open] > ul.dropdown{display:block;background:#2c333b;border:1px solid #424e5a;box-shadow:0 0 4px rgba(0,0,0,.4);position:absolute;z-index:1100;max-width:none;min-width:100%;width:auto;transition:max-height .125s ease-in;overflow-y:auto}
+.cbi-dropdown > ul > li[display],.cbi-dropdown[open] > ul.preview,.cbi-dropdown[open] > ul.dropdown > li,.cbi-dropdown[multiple] > ul > li > label,.cbi-dropdown[multiple][open] > ul.dropdown > li,.cbi-dropdown[multiple][more] > .more,.cbi-dropdown[multiple][empty] > .more{flex-grow:1;display:flex !important}
+.cbi-dropdown[empty] > ul > li,.cbi-dropdown[optional][open] > ul.dropdown > li[placeholder]{display:block !important}
+.cbi-dropdown[multiple][open] > ul.dropdown > li > form{display:flex !important}
+.cbi-dropdown[open] > ul.dropdown > li .hide-open{display:none}
+.cbi-dropdown[open] > ul.dropdown > li .hide-close{display:block;display:initial}
+.cbi-dropdown[open] > ul.dropdown > li{border-bottom:1px solid #424e5a}
+.cbi-dropdown[open] > ul.dropdown > li[selected]{background:#348cd4;color:#fff}
+.cbi-dropdown[open] > ul.dropdown > li.focus,.cbi-dropdown[open] > ul.dropdown > li:hover{background:rgba(52,140,212,.5);color:#fff}
+.cbi-dropdown[open] > ul.dropdown > li[selected].focus,.cbi-dropdown[open] > ul.dropdown > li[selected]:hover{background:linear-gradient(90deg,#348cd4 50%,rgba(52,140,212,.5))}
+.cbi-dropdown[open] > ul.dropdown > li:last-child{margin-bottom:0;border-bottom:none}
+.cbi-dropdown[open] > ul.dropdown > li[unselectable]{opacity:.7}
+.cbi-dropdown[open] > ul.dropdown > li > input.create-item-input:first-child:last-child{width:100%}
+.cbi-dropdown:focus,.cbi-dropdown[open]{outline:0;border-color:rgba(82,168,236,.8) !important;box-shadow:0 0 8px rgba(82,168,236,.6)}
+.cbi-dropdown[disabled]:not(.btn):not(.cbi-button){opacity:.55;cursor:default}
+.td > .cbi-dropdown:not(.btn):not(.cbi-button),.cbi-dynlist > .add-item > .cbi-dropdown{width:100%}
+.cbi-dynlist{height:auto;min-height:30px;display:inline-flex;flex-direction:column;min-width:210px;max-width:400px;width:auto}
+.cbi-dynlist > .item{margin-bottom:4px;box-shadow:0 0 2px rgba(0,0,0,.3);background:#3b4651;padding:6px 2em 6px 4px;border:1px solid #424e5a;border-radius:3px;color:#c0cbd4;position:relative;pointer-events:auto;overflow:hidden;word-break:break-all;cursor:move}
+.cbi-dynlist > .item::after{content:"×";position:absolute;display:inline-flex;align-items:center;top:-1px;right:-1px;bottom:-1px;padding:0 6px;border:1px solid #424e5a;border-radius:0 3px 3px 0;font-weight:bold;color:#f7531f;background:#333d47}
+.cbi-dynlist > .item.drag-over{border-top:1px solid #c0cbd4}
+.cbi-dynlist > .item.dragging{opacity:.5}
+.cbi-dynlist > .item > span{pointer-events:none}
+.cbi-dynlist > .add-item{display:flex}
+.cbi-dynlist > .add-item > input,.cbi-dynlist > .add-item > button{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbi-dynlist > .add-item > .cbi-input-text.drag-over,.cbi-dynlist > .add-item > .cbi-button-add.drag-over{border-top:1px solid #c0cbd4}
+
+/* LuCI 24.10 bare-view form controls (status/logs, network/diagnostics, ...):
+   these views place labels and controls inline in the document flow, but
+   bootstrap .form-select/.form-control are display:block width:100% which
+   blows each control up to a full row. Controls dropped into .table cells
+   (views emit table>tr>td without tbody, so the control itself sits at the
+   4th level) additionally lose their bg to the .table > :not(caption) > * > *
+   cell rule (0,1,1 beats .form-control 0,1,0). Mirror the standard bootstrap
+   theme sizing (inline, 210px..400px) and re-assert the dark control bg;
+   the #view prefix wins every specificity fight. CBI structures keep their
+   full-width grid look via the :not() exclusions. */
+#view select.form-select:not(.cbi-value *):not(.cbi-section-table *):not(.cbi-dropdown *):not([multiple]),
+#view input.form-control:not(.cbi-value *):not(.cbi-section-table *):not(.cbi-dropdown *):not(.cbi-dynlist *) {
+	display: inline-block;
+	width: auto;
+	min-width: 210px;
+	max-width: 400px;
+	background-color: #3b4651;
+}
+/* views also emit number inputs carrying only the cbi-input base class
+   (status/logs logMaxRows): no bootstrap class at all -> UA white box */
+#view input.cbi-input[type="number"]:not(.cbi-value *):not(.cbi-section-table *) {
+	display: inline-block;
+	width: auto;
+	min-width: 210px;
+	padding: .45rem .9rem;
+	font-size: .8125rem;
+	line-height: 1.5;
+	color: #94a0ad;
+	background-color: #3b4651;
+	border: 1px solid #424e5a;
+	border-radius: .2rem;
+}
+
+/* same family: date/time inputs also arrive with only the cbi-input base
+   class in some views (dockerman/container.js); date inputs default to a
+   wider UA box, keep them inline and dark */
+#view input.cbi-input[type="date"],
+#view input.cbi-input[type="time"],
+/* bare datetime-local with no class at all (dockerman/events.js): UA
+   defaults to a white box; also flip the native calendar picker popup
+   dark via color-scheme */
+#view input[type="datetime-local"] {
+	display: inline-block;
+	width: auto;
+	min-width: 210px;
+	padding: .45rem .9rem;
+	font-size: .8125rem;
+	line-height: 1.5;
+	color: #94a0ad;
+	background-color: #3b4651;
+	border: 1px solid #424e5a;
+	border-radius: .2rem;
+	color-scheme: dark;
+}
+
+/* select.cbi-input-select arrives from the server WITHOUT bootstrap's
+   .form-select (the theme's ngRender adds it on jQuery-ready, and views
+   like passwall2 bake computed styles into <style> at PARSE time via
+   inline scripts that run before that — the baked rules then carry UA
+   defaults (white bg, gray border, 0 radius) and, being ID selectors,
+   permanently out-rank the .form-select added later. Only a window
+   resize (DevTools docking!) re-triggers the bake and "fixes" it.
+   Give the LuCI class the .form-select recipe directly in CSS so the
+   first bake already sees the themed values. Same values as
+   bootstrap-dark .form-select; the JS-added class stays a no-op. */
+select.cbi-input-select {
+	display: block;
+	width: 100%;
+	padding: .45rem 2.7rem .45rem .9rem;
+	font-size: .8125rem;
+	line-height: 1.5;
+	color: #94a0ad;
+	background-color: #3b4651;
+	border: 1px solid #424e5a;
+	border-radius: .25rem;
+}
+select.cbi-input-select[multiple] {
+	background-image: none;
+}
+
+/* Hint-text recolor: LuCI apps (passwall2, vlmcsd, ...) hard-code red hint
+   and label text as inline style="color: red", <font color="red">, or local
+   .red/.dl-remove classes — pure saturated red clashes with the theme and
+   mixes two different semantics. Map by semantics onto the theme palette:
+   attention/labels/counters -> warning orange, failure/destructive ->
+   danger. An author !important beats a normal inline declaration, and
+   [style*=] matches the style attribute's literal text (passwall2 always
+   writes lowercase red / #FF8C00; verified router-wide). color:green
+   (footer checkmarks, vlmcsd running) is intentionally untouched. */
+[style*="color: red"],
+[style*="color:red"] {
+	color: #FF9800 !important;
+}
+[style*="color:#FF8C00"],
+[style*="color: #FF8C00"] {
+	color: #FF9800 !important;
+}
+font[color="red"] {
+	color: #FF9800 !important;
+}
+.red,
+.dl-remove {
+	color: #F7531F !important;
+}
+
+
+
+/* LuCI dialogs (ui.showModal / uci changelog etc.) render
+   div.modal.cbi-modal into body > #modal_overlay and toggle
+   body.modal-overlay-active - they NEVER add bootstrap's .show class,
+   so the stock .modal{display:none} keeps every dialog invisible.
+   The legacy LuCI bootstrap theme treats .modal as a plain visible box
+   styled by #modal_overlay rules; mirror that approach here. */
+#modal_overlay {
+	position: fixed;
+	top: 0;
+	bottom: 0;
+	left: -10000px;
+	background: rgba(0, 0, 0, .7);
+	z-index: 9990;
+	visibility: hidden;
+	opacity: 0;
+	overflow: auto;
+	transition: opacity .15s linear;
+}
+
+body.modal-overlay-active #modal_overlay {
+	left: 0;
+	right: 0;
+	visibility: visible;
+	opacity: 1;
+}
+
+body.modal-overlay-active {
+	overflow: hidden;
+}
+
+#modal_overlay > .modal {
+	display: block;
+	position: relative;
+	top: auto;
+	left: auto;
+	width: 90%;
+	max-width: 900px;
+	min-height: 32px;
+	height: auto;
+	margin: 5em auto;
+	border-radius: .3rem;
+	background: #37424c;
+	border: 1px solid #424e5a;
+	box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .5);
+	padding: 1rem 1.25rem;
+	overflow: visible;
+	z-index: auto;
+	color: #a9b7c6;
+}
+
+/* LuCI empty-table rows carry tr.placeholder ('尚无任何配置' etc.), an
+   entirely different semantic from bootstrap 5's .placeholder loading
+   skeleton (bg:currentcolor, opacity .5, display:inline-block) which
+   paints the row as an unreadable color block and breaks table layout.
+   Reset to a normal muted empty-state row. */
+tr.placeholder,.tr.placeholder{display:table-row;background-color:transparent;opacity:1;cursor:default}
+tr.placeholder > td,.tr.placeholder > td{color:#94a0ad}
+/* Inline filter rows in status/logs place a label immediately before a
+   checkbox. Bootstrap aligns .form-check-input to the line top with a
+   positive top margin, leaving it visibly above the adjacent Chinese label.
+   Center it in the line box and nudge by .1em so both bottom edges align. */
+#view label + input.cbi-input-checkbox.form-check-input{vertical-align:middle;margin-top:0;transform:translateY(calc(.1em - 1px))}
+/* Log navigation actions: the view emits both as generic
+   cbi-button-neutral controls, which maps to the pale secondary button and
+   looks unstyled on the dark log card. Give each direction a distinct theme
+   action color and an arrow cue without affecting other neutral buttons. */
+#scrollDownButton,#scrollUpButton{display:inline-flex;align-items:center;gap:.45rem;padding:.45rem .9rem;color:#fff;border:0;border-radius:.25rem;font-weight:500;box-shadow:0 2px 6px rgba(0,0,0,.22);transition:background-color .15s ease,box-shadow .15s ease,transform .1s ease}
+#scrollDownButton{background-color:#348cd4}
+#scrollDownButton:hover,#scrollDownButton:focus{color:#fff;background-color:#2c77b4;box-shadow:0 3px 9px rgba(52,140,212,.35)}
+#scrollUpButton{background-color:#8892d6}
+#scrollUpButton:hover,#scrollUpButton:focus{color:#fff;background-color:#747cb6;box-shadow:0 3px 9px rgba(136,146,214,.35)}
+#scrollDownButton::before{content:"↓";font-size:1rem;font-weight:700;line-height:1}
+#scrollUpButton::before{content:"↑";font-size:1rem;font-weight:700;line-height:1}
+#scrollDownButton:active,#scrollUpButton:active{transform:translateY(1px);box-shadow:0 1px 3px rgba(0,0,0,.28)}
+/* Process list: auto table layout lets the command column consume nearly all
+   available width, collapsing the actions column to ~110px and stacking its
+   three buttons. Reserve enough space for the action group and keep its
+   buttons on one flex row; the command column remains the flexible column. */
+body.logged-in #view table .cbi-section-actions{width:220px;min-width:220px;white-space:nowrap}
+/* :not(.btn) - JS views (package-manager) put the BUTTON itself as a
+   direct div child of the cell; without the exclusion this rule makes
+   it a block-level flex container that stretches to the full 192px
+   cell width. Exclude buttons so they keep intrinsic .btn width;
+   wrapper divs (processes) keep the flex row. */
+body.logged-in #view table td.cbi-section-actions>div:not(.btn){display:flex;align-items:center;justify-content:flex-end;gap:.3rem;white-space:nowrap}
+body.logged-in #view table td.cbi-section-actions button{flex:0 0 auto;margin:0}
+/* right-align intrinsic-width action buttons in JS-view tables
+   (package-manager rows: td.cbi-section-actions > div.btn) */
+.table > tr > td.cbi-section-actions{text-align:right}
+/* system/logging log_size: form.js wraps the input in a block div and emits
+   the short KiB unit as the following .cbi-value-description, forcing the
+   unit onto a second line. Flatten only this widget wrapper and keep input +
+   unit as one no-wrap flex row; long help descriptions remain unchanged. */
+#view .cbi-value[data-name="log_size"]>.cbi-value-field{display:flex;align-items:center;flex-wrap:nowrap}
+#view .cbi-value[data-name="log_size"]>.cbi-value-field>div:first-child{display:contents}
+#view .cbi-value[data-name="log_size"]>.cbi-value-field>.cbi-value-description{margin-left:.25rem;white-space:nowrap}
+/* Password visibility control: join the neutral asterisk button to the dark
+   password input as one compact input group. The eye is drawn in CSS, so it
+   follows theme colors without an external icon asset. input[type=text]
+   reflects LuCI's existing visible-password state. */
+#view .control-group:has(>input.cbi-input-password){display:flex;align-items:stretch;width:480px;max-width:100%}
+#view .control-group:has(>input.cbi-input-password)>input.cbi-input-password{flex:1 1 auto;width:1%;margin:0!important;border-top-right-radius:0;border-bottom-right-radius:0}
+#view button.ng-password-toggle{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:36px;cursor:pointer;color:#acbfd2;background:#475461;border:1px solid #526170;border-left:0;border-radius:0 4px 4px 0;transition:color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease}
+#view button.ng-password-toggle::before{content:"";box-sizing:border-box;width:17px;height:17px;border:2px solid currentColor;border-radius:75% 15%;transform:rotate(45deg)}
+#view button.ng-password-toggle::after{content:"";position:absolute;width:5px;height:5px;background:currentColor;border-radius:50%}
+#view button.ng-password-toggle:hover{color:#fff;background:#526170;border-color:#607184}
+#view button.ng-password-toggle:focus-visible{outline:0;box-shadow:0 0 0 .18rem rgba(136,146,214,.28);z-index:1}
+#view button.ng-password-toggle:active{color:#fff;background:#8892d6;transform:translateY(1px)}
+@media(max-width:575.98px){#view .control-group:has(>input.cbi-input-password){width:100%}}
+
+/* ---- LuCI cbi descr 兼容层（上游 ng 主题未移植，导致 cbi-section-descr /
+   cbi-map-descr 渲染为无样式裸文本）——配色取主题弱化色系 ---- */
+.cbi-section-descr,
+.cbi-map-descr{margin-bottom:.75rem;padding:.5rem .75rem;color:#94a0ad;font-size:.85rem;line-height:1.6;border-left:3px solid #348cd4;border-radius:0 .25rem .25rem 0;background:rgba(52,140,212,.08)}
+/* LuCI form.js emits an empty .cbi-section-descr / .cbi-map-descr div for
+   every section that has no description text - with the callout styling
+   above each empty one renders as a stray colored bar taking up space.
+   :empty also matches whitespace-only text nodes in modern browsers,
+   so a whitespace-only descr hides too. */
+.cbi-section-descr:empty,
+.cbi-map-descr:empty{display:none}
+/* Bare JS views (mwan3 notify ...) put their page-level help text as a
+   DIRECT child of #view - wrapBareView() excludes .cbi-section-descr
+   from card wrapping as pure metadata, so a long text (mwan3 notify:
+   443 chars documenting the /etc/mwan3.user hook) sits directly on the
+   wallpaper with nothing but the 8% tint behind it and drowns in the
+   background art. Give view-top-level descrs the opaque theme card
+   base; descrs inside .cbi-map/.cbi-section already sit on cards. */
+#view > .cbi-section-descr,
+#view > .cbi-map-descr{background:rgba(54,64,74,.9)}
+.cbi-section-descr a,
+.cbi-map-descr a{color:#5c9fd6;text-decoration:none;border-bottom:1px dotted #5c9fd6}
+.cbi-section-descr a:hover,
+.cbi-map-descr a:hover{color:#8892d6;border-bottom-style:solid}
+.cbi-section-descr code,
+.cbi-map-descr code{font-family:var(--ng-font-monospace);color:#c0cbd4;background:rgba(255,255,255,.06);padding:.1rem .3rem;border-radius:2px}
+
+/* Button-style cbi-dropdown (e.g. Save & Apply): LuCI renders it with
+   btn/cbi-button classes, so the :not(.btn) form rules never hit it and
+   the generic .cbi-dropdown rule forces padding:0/min-width:210px on it.
+   Restore .btn geometry so it matches sibling buttons. Placed last so
+   same-specificity rules above cannot re-override. */
+.cbi-dropdown.btn,.cbi-dropdown.cbi-button{min-width:0;width:auto;padding:7.2px 0 7.2px 14.4px !important;font-weight:400;line-height:1.5;height:auto}
+.cbi-dropdown.btn > ul,.cbi-dropdown.cbi-button > ul{line-height:1.5}
+.cbi-dropdown.btn > ul > li,.cbi-dropdown.cbi-button > ul > li{min-height:0;padding:0 .25em;color:inherit;line-height:inherit;font-size:inherit}
+.cbi-dropdown.btn > .open,.cbi-dropdown.cbi-button > .open{line-height:1.5;padding:0 .5em;margin-left:.5em;border-left:1px solid rgba(255,255,255,.35)}
+.cbi-dropdown.btn > .more,.cbi-dropdown.cbi-button > .more{display:none}
+
+/* Neutral buttons (interface card Restart/Stop = .cbi-button-neutral +
+   .btn-secondary, bootstrap's LIGHT secondary): bootstrap-dark ships
+   them light (#cedeef bg, dark text) with no dark-theme adaptation, so
+   on dark cards they look like unstyled raw buttons next to the themed
+   edit/remove buttons. Re-skin to the theme's own neutral accent (the
+   same violet used by cbi-button-action/btn-purple) so the whole button
+   row reads as one themed family. */
+.btn-secondary,.cbi-button-neutral{color:#fff;background-color:#8892d6;border-color:#8892d6}
+.btn-secondary:hover,.btn-secondary:focus,.btn-secondary:active,.btn-secondary.active,.show>.btn-secondary.dropdown-toggle,.cbi-button-neutral:hover,.cbi-button-neutral:focus{color:#fff;background-color:#9aa3e0;border-color:#9aa3e0}
+.btn-secondary:focus{box-shadow:0 0 0 .15rem rgba(136,146,214,.5)}
+.btn-secondary:disabled,.btn-secondary.disabled,.cbi-button-neutral:disabled{color:#fff;background-color:#6b74a8;border-color:#6b74a8;opacity:.65}
+
+/* Field help text (modern form.js fields) starts at the control's BORDER
+   while the control's text sits inset by its .9rem left padding, so the
+   help reads ~15px further left than the value it describes - and on
+   text inputs the theme's own mx-1 margin (added by ngRender.js to every
+   input[type=text], a leftover from inline legacy forms) shifts the
+   control another 6px right, widening the gap to 21px. Align help text
+   with the control TEXT edge:
+   - neutralize mx-1 when the input sits in its own wrapper div (the
+     modern form.js field structure; legacy inline rows keep it). The
+     mx-1 utility itself carries !important, so the fix needs it too.
+   - indent the help text to match (1px border + .9rem left padding of
+     select/input/textarea); checkbox rows keep 0 - the box itself hugs
+     the field edge and its hidden legacy input must not indent it. */
+.cbi-value-field > div > input.mx-1,
+.cbi-value-field > div > select.mx-1{margin-left:0 !important;margin-right:0 !important}
+.cbi-value-field > div:not(.cbi-checkbox) + .cbi-value-description{padding-left:calc(1px + .9rem)}
+
+/* passwall2's lv-dropdown bakes the hidden select's computed style into
+   an inline ID-selector rule (#cbid...node.display). The snapshot copies
+   .form-select's padding-right 2.7rem - space reserved for the NATIVE
+   select arrow - but the display div draws its own lv-arrow-down span,
+   so the arrow floats 43px from the right edge. The baked rule is ID
+   specificity without !important, so a class rule with !important wins
+   (and survives resize re-bakes, which rewrite the same non-important
+   rule). 0.9rem mirrors the left padding: arrow ~15px from the edge,
+   like the theme's native selects. */
+.lv-dropdown-display{padding-right:.9rem !important}
+
+/* The admin template's app-dark.min.css sets overflow:hidden on BOTH
+   #wrapper and .content-page. LuCI's page-footer cbi-dropdown (the
+   "Save & Apply" rollback-timeout selector) opens its ul.dropdown
+   DOWNWARD from the last row of the page, so with the actions row at
+   the container bottom edge the whole menu was rendered outside the
+   clip - only a sliver of the first item peeked through. Both rules
+   exist only to stop the fixed sidebar's box-shadow bleeding sideways
+   (box-shadows never create scrollable overflow anyway), so vertical
+   clipping serves no purpose here. Re-enable visible overflow
+   (same specificity, later in cascade: ng.css loads after app-dark).
+
+   #wrapper additionally becomes display:flow-root: as a BFC root it
+   CONTAINS .content-page's margin-top:70px (app-dark), which
+   overflow:hidden used to contain. Without it the 70px margin
+   collapses through #wrapper onto body and pushes the whole page -
+   including the position:fixed top navbar, whose static position
+   floats with the document - 70px down, exposing the wallpaper above
+   the navbar. flow-root restores the BFC without any clipping. */
+#wrapper{overflow:visible;display:flow-root}
+.content-page{overflow:visible}
+
+/* Footer.ut decorates buttons (including the Save&Apply cbi-dropdown)
+   with the Material-Waves ripple classes .waves-effect/.waves-light.
+   app-dark's .waves-effect sets overflow:hidden on the dropdown
+   itself; the open menu (ul.dropdown) is a CHILD of the dropdown, so
+   it was clipped to the 36px button box no matter where the page was
+   scrolled - the second clip layer after #wrapper/.content-page.
+   Open dropdowns must escape their button box. */
+.cbi-dropdown.waves-effect[open]{overflow:visible !important}
+
+/* File inputs (system/filetransfer upload area): the native
+   "选择文件" button renders browser-default light gray, clashing
+   with the dark theme and the purple action button next to it.
+   Style the pseudo-element with the theme's form-control palette
+   (same family as .cbi-dropdown form rules), keep the action
+   button (上传) visually distinct as the primary action. */
+input[type=file]::file-selector-button{
+	background:linear-gradient(#3b4651 0%,#333d47 100%);
+	border:1px solid #424e5a;
+	border-radius:3px;
+	color:#c0cbd4;
+	font-size:13px;
+	font-family:inherit;
+	padding:.45rem .9rem;
+	margin-right:.75rem;
+	cursor:pointer;
+	-webkit-appearance:none;
+	appearance:none
+}
+input[type=file]::file-selector-button:hover{
+	background:linear-gradient(#424e5a 0%,#3a444f 100%);
+	color:#fff
+}
+
+/* Package-manager (and similar .controls views): LuCI's own inline
+   CSS grows every .controls > * > * (meant for the filter inputs) to
+   fill its flex row - the pager "« / »" buttons included. Stock
+   bootstrap renders them transparent, so a 500px wide button is
+   invisible. Our neutral-button restyling (btn-secondary -> theme
+   purple) made them solid purple slabs spanning a third of the page.
+   Compact the pager buttons back to intrinsic width; the status text
+   between them keeps the rest. */
+.controls .pager > .btn{
+	flex-grow:0;
+	flex-shrink:0;
+	flex-basis:auto;
+	width:auto;
+	min-width:2.5em
+}
+
+/* pager buttons sat flush against the "正在显示 1-100, 共 N" text */
+.controls .pager{gap:.75rem}
+
+/* Bootstrap's table cell selector .table>:not(caption)>*>* is FOUR
+   levels deep (table>tbody>tr>td), written for parser-created markup.
+   JS views build tables via E()/appendChild (package-manager:
+   table.table > tr.tr > td.td) with NO tbody - the HTML parser
+   would auto-insert one, but direct DOM building skips it. The
+   fourth level then punches THROUGH the td and hits the action
+   buttons inside it: the transparent .table cell background wins
+   over .btn-danger/.btn-success (equal specificity, later sheet
+   order), the cell's .85rem padding inflates them to 49px ghosts
+   with a colored border and no fill - "按钮只有外边框有颜色".
+   Scope the same declarations to the tbody-less shape so the cells
+   keep bootstrap styling and their contents stay button-sized. */
+.table > tr > td,
+.table > tr > th{
+	padding:.85rem .85rem;
+	border-bottom-width:1px;
+	box-shadow:inset 0 0 0 9999px var(--bs-table-accent-bg)
+}
+/* restore the variant FILL the cell rule flattened (background-color
+   from the .table cell rule is transparent; re-assert per variant) */
+.table > tr > td > .btn-danger{background-color:#f7531f}
+.table > tr > td > .btn-success{background-color:#78c350}
+.table > tr > td > .btn-primary{background-color:#348cd4}
+.table > tr > td > .btn-info{background-color:#45bbe0}
+.table > tr > td > .btn-warning{background-color:#ff9800}
+.table > tr > td > .btn-purple{background-color:#8892d6}
+.table > tr > td > .btn-secondary{background-color:#8892d6}
+
+/* LuCI JS-view pagers (package-manager .controls .pager): their
+   .card-body wrapper carries bootstrap's 24px padding, the pager
+   row is one line of small widgets - a 91px slab. Slim the wrapper
+   to a quiet one-line toolbar. */
+.controls.card-body{
+	padding:.4rem .9rem
+}
+.controls .pager.center{
+	align-items:center;
+	justify-content:center;
+	padding:0
+}
+
+/* Package-manager only (scoped by #packages, the view's table id):
+   tab menu / pager bars / package table render as three sibling
+   cards stacked with bootstrap's 24px card margins - blank bands
+   between the TAB bar, the pagers and the data. Merge them into
+   ONE continuous card. Card shapes as wrapped by wrapBareView:
+     .card > ul.cbi-tabmenu.card-body          (tab card)
+     .card > div.controls.card-body > .pager   (pager cards)
+     .card > .table-responsive > table#packages(table card)
+   #view:has(#packages) scopes every rule to this view only. */
+#view:has(#packages) .card:has(> ul.cbi-tabmenu){margin-bottom:0}
+#view:has(#packages) .card:has(> ul.cbi-tabmenu) > ul.cbi-tabmenu{padding:.5rem .9rem 0}
+#view:has(#packages) .card:has(> .controls .pager){margin-bottom:0}
+#view:has(#packages) .card:has(> .controls .pager) > .controls{margin:0}
+#view:has(#packages) .card:has(> .table-responsive > #packages){margin-bottom:0}
+#view:has(#packages) .card:has(> .table-responsive > #packages) > .table-responsive > table{padding:0}
+
+/* the 4-level bootstrap cell rule also lands on the action buttons
+   in tbody-less view tables - it overrides .btn padding (.45rem
+   .9rem -> .85rem) and the buttons render 49px tall. Re-assert
+   button geometry at higher specificity. */
+.table > tr > td > .btn{
+	padding:.45rem .9rem
+}
+
+/* ===== CBI.FileUpload browser (luci-app-filebrowser & friends) =====
+   The FileSelect/FileUpload directory listing (ui.js renderListing)
+   relies on luci-theme-bootstrap cascade.css rules this theme never
+   shipped: without them the ul keeps bootstrap-reboot disc bullets and
+   a 2rem indent, and li children (name/mtime/action divs) stack
+   vertically - three lines and 79px per entry. Restore the stock
+   geometry with this theme's dark palette (border #424e5a, hover
+   #526170). Rules mirror cascade.css 2483-2572. */
+.cbi-filebrowser{
+	min-width:210px;
+	max-width:100%;
+	border:1px solid #424e5a;
+	border-radius:3px;
+	display:flex;
+	flex-direction:column
+}
+.cbi-filebrowser.open{
+	opacity:1;
+	height:auto;
+	overflow:visible;
+	transition:opacity .25s ease-in
+}
+.cbi-filebrowser>*{
+	max-width:100%;
+	overflow:hidden;
+	text-overflow:ellipsis;
+	padding:0 0 .25em 0;
+	margin:.25em .25em 0 .25em;
+	white-space:nowrap;
+	border-bottom:1px solid #424e5a
+}
+.cbi-filebrowser .cbi-button-positive{
+	margin-right:.25em
+}
+.cbi-filebrowser>div{
+	border-bottom:none
+}
+.cbi-filebrowser>ul{
+	list-style:none;
+	margin:0;
+	padding:0
+}
+.cbi-filebrowser>ul>li{
+	display:flex;
+	flex-direction:row;
+	align-items:center;
+	list-style:none;
+	padding:.15rem .35rem
+}
+.cbi-filebrowser>ul>li:hover{
+	background:#526170
+}
+/* pack name + mtime together at the left (ls -l style): the stock
+   flex:10/flex:3 split stretches the name box to ~60% of the row,
+   stranding a huge whitespace band between the filename text and the
+   date column. Content-size the name (shrinkable, ellipsized), hug
+   the date to it, and let only the action cluster own the right edge. */
+.cbi-filebrowser>ul>li>div:first-child{
+	flex:0 1 auto;
+	min-width:0;
+	overflow:hidden;
+	text-overflow:ellipsis
+}
+.cbi-filebrowser>ul>li>div:first-child+div{
+	flex:0 0 auto;
+	margin-left:.75rem;
+	color:#76838f;
+	font-variant-numeric:tabular-nums
+}
+.cbi-filebrowser>ul>li>div:last-child{
+	flex:1 0 auto;
+	display:flex;
+	justify-content:flex-end
+}
+.cbi-filebrowser>ul>li>div:last-child>button{
+	padding:.125em .25em;
+	margin:1px 0 1px .25em
+}
+.cbi-filebrowser .upload{
+	display:flex;
+	flex-direction:row;
+	flex-wrap:wrap;
+	margin:0 -.125em .25em -.125em;
+	padding:0 0 .125em 0;
+	border-bottom:1px solid #424e5a
+}
+.cbi-filebrowser .upload>*{
+	margin:.125em;
+	flex:1
+}
+.cbi-filebrowser .upload>.btn{
+	flex-basis:60px
+}
+.cbi-filebrowser .upload>div{
+	flex:10;
+	min-width:150px
+}
+.cbi-filebrowser .upload>div>input{
+	width:100%
+}
+/* ui.js emits bare class="btn" for the per-row Download/Deselect buttons
+   and the upload Browse button - no cbi-button-* semantic class, so the
+   footer's modern-button mapper ignores them and they render as
+   transparent ghost controls next to the colored Delete button.
+   [class*="btn-"] also excludes cbi-button-* carriers (negative/positive/
+   save are mapped to bootstrap variants by the JS pass), so this only
+   ever paints the truly bare ones. Secondary gray per bootstrap.min.css. */
+.cbi-filebrowser button.btn:not([class*="btn-"]),
+.cbi-filebrowser a.btn:not([class*="btn-"]){
+	color:#fff;
+	background-color:#6c757d;
+	border-color:#6c757d
+}
+.cbi-filebrowser button.btn:not([class*="btn-"]):hover,
+.cbi-filebrowser a.btn:not([class*="btn-"]):hover{
+	color:#fff;
+	background-color:#5c636a;
+	border-color:#565e64
+}
+/* hide-xs helper (stock luci ships it in bootstrap/mobile.css): drop the
+   mtime column on phone widths */
+@media(max-width:575.98px){
+	.cbi-filebrowser .hide-xs{
+		display:none!important
+	}
+}
+
+/* hand-rolled views (partexp & co): top-level elements sitting directly
+   in #view outside any .cbi-map/.card - cardify so they don't render on
+   the wallpaper. Bootstrap-admin .card recipe: #36404a bg, radius .25rem. */
+#view > .cbi-section-descr,
+.cbi-map > .cbi-section-descr {
+	padding: .75rem 1rem;
+	background: #36404a;
+	border-radius: .25rem;
+}
+#log-section {
+	padding: 1rem;
+	background: #36404a;
+	border-radius: .25rem;
+}
+
+/* ===== dockerman (luci-app-dockerman) =====
+   Its hand-rolled views inline hard-coded LIGHT colors (overview.js
+   statusContainer: border:#ddd, color:#333/#666, transparent bg over the
+   wallpaper; strong #0066cc/#28a745 links on light assumptions). Inline
+   styles only lose to !important, so re-assert the card recipe per
+   element. Scope: #view [style*="grid-template-columns"] IS the stats
+   grid - the only dockerman page element using that inline property. */
+#view div[style*="grid-template-columns"] {
+	background: #36404a;
+	border-radius: .25rem;
+	padding: .75rem;
+	margin-bottom: 1rem;
+}
+#view div[style*="grid-template-columns"] a {
+	text-decoration: none;
+}
+#view div[style*="grid-template-columns"] a > div {
+	background: rgba(54, 64, 74, .9) !important;
+	border: 1px solid #424e5a !important;
+}
+#view div[style*="grid-template-columns"] a > div:hover {
+	border-color: #526170 !important;
+}
+#view div[style*="grid-template-columns"] a > div > div > div:first-child {
+	color: #d6dde5 !important;
+}
+#view div[style*="grid-template-columns"] span {
+	color: #94a0ad !important;
+}
+/* overview.js stat icons are <img src=...svg> - three of the four ship
+   with no fill (renders pure black, invisible on the dark card). CSS
+   cannot reach inside an img-referenced SVG, but invert(1) flips the
+   whole raster black -> white. containers.svg is excluded: it carries
+   its own blue (#1d63ed) which reads fine on dark and would turn
+   orange under inversion. Scoped per filename for exactly that reason. */
+#view div[style*="grid-template-columns"] img[src*="dockerman/images.svg"],
+#view div[style*="grid-template-columns"] img[src*="dockerman/networks.svg"],
+#view div[style*="grid-template-columns"] img[src*="dockerman/volumes.svg"] {
+	filter: invert(1);
+	opacity: .9;
+}
+
+/* ===== pushbot (luci-app-pushbot) =====
+   PushBot ships a fully hand-rolled UI (pushbot_status.ut inline <style>,
+   218 selectors, slate light palette: #fff cards, #f8fafc fields, #475569
+   labels). Its own dark-mode detector reads the FIRST 'background: #' in any
+   <style> on the page - which is its own card background #ffffff - so it
+   always classifies itself as LIGHT and never adds .pushbot-dk; the white
+   cards render directly on our dark wallpaper. Even when forced on, its
+   slate-dark palette (#1e293b family) is not our palette. Same approach as
+   the dockerman section above: re-assert our card recipe over the inline
+   light colors, scoped to pushbot classnames. Layout, radii, gradients on
+   semantic accents and all animations stay the app's own. */
+.pushbot-body .pushbot-mode-card {
+	background: #36404a;
+	border-color: #424e5a;
+	box-shadow: none;
+}
+.pushbot-body .pushbot-inline-field {
+	background: rgba(54, 64, 74, .9);
+	border-color: #424e5a;
+	box-shadow: none;
+}
+.pushbot-body .pushbot-inline-title,
+.pushbot-body .pushbot-card-subtitle,
+.pushbot-body .pushbot-inline-description,
+.pushbot-body .pushbot-log-switch {
+	color: #94a0ad;
+}
+.pushbot-body .pushbot-card-title {
+	color: #d6dde5;
+}
+.pushbot-body .pushbot-card-subtitle a {
+	color: #7ab2e8;
+}
+/* version + status badges sit ON the card: swap light slate gradient for
+   our card-inner surface so they read as chips on the dark card */
+.pushbot-body .pushbot-version-badge {
+	background: rgba(54, 64, 74, .9);
+	border-color: #424e5a;
+	color: #94a0ad;
+}
+.pushbot-body .pushbot-version-badge:hover {
+	background: #424e5a;
+}
+.pushbot-body #pushbot_status_badge.is-stopped,
+.pushbot-body .pushbot-status-badge.is-stopped {
+	background: rgba(239, 68, 68, .12);
+	color: #f1a9a9;
+	border-color: rgba(239, 68, 68, .35);
+}
+.pushbot-body #pushbot_status_badge.is-running,
+.pushbot-body .pushbot-status-badge.is-running {
+	background: rgba(16, 185, 129, .12);
+	color: #9fe8cf;
+	border-color: rgba(16, 185, 129, .35);
+}
+/* inputs: theme select/input recipe (#3b4651 bg, #94a0ad text) */
+.pushbot-body .pushbot-inline-body input:not([type="checkbox"]):not([type="radio"]),
+.pushbot-body .pushbot-inline-body textarea,
+.pushbot-body .pushbot-inline-body select,
+.pushbot-body .pushbot-alias-input,
+.pushbot-body .pushbot-mac-input,
+.pushbot-body .pushbot-dnd-input {
+	background-color: #3b4651;
+	border-color: #424e5a;
+	color: #d6dde5;
+	border-radius: 3px;
+}
+.pushbot-body .pushbot-inline-body input::placeholder,
+.pushbot-body .pushbot-mac-input::placeholder,
+.pushbot-body .pushbot-dnd-input::placeholder {
+	color: #76838f;
+}
+/* tabs: our dark tab-bar recipe (like the theme's cbi tabs) */
+.pushbot-body .pushbot-tab-bar {
+	background: #2b343d;
+	border-color: #424e5a;
+}
+.pushbot-body .pushbot-tab {
+	color: #94a0ad;
+}
+.pushbot-body .pushbot-tab.is-active {
+	background: rgb(66, 78, 90);
+	color: #d6dde5;
+	box-shadow: none;
+	border-radius: 11px;
+}
+.pushbot-body .pushbot-tab:hover:not(.is-active) {
+	color: #d6dde5;
+	background: rgba(66, 78, 90, .5);
+	box-shadow: none;
+}
+.pushbot-body .pushbot-tab-indicator {
+	background: rgba(122, 178, 232, .12);
+}
+/* custom dropdown (.pushbot-sel-*): themed menu */
+.pushbot-body .pushbot-sel-btn {
+	background: #3b4651;
+	border-color: #424e5a;
+	color: #d6dde5;
+}
+.pushbot-body .pushbot-sel-list {
+	background: #36404a;
+	border-color: #424e5a;
+}
+.pushbot-body .pushbot-sel-item {
+	color: #d6dde5;
+}
+.pushbot-body .pushbot-sel-item:hover {
+	background: #424e5a;
+}
+.pushbot-body .pushbot-sel-item.is-on {
+	background: rgb(66, 78, 90);
+}
+/* choice chips + toggle pills: chip surface = inner card */
+.pushbot-body .pushbot-choice-button {
+	background: rgba(54, 64, 74, .9);
+	border-color: #424e5a;
+	color: #d6dde5;
+	box-shadow: none;
+}
+.pushbot-body .pushbot-choice-button:hover {
+	border-color: #526170;
+}
+.pushbot-body .pushbot-choice-button.is-on {
+	background: rgba(52, 140, 212, .18);
+	border-color: rgb(52, 140, 212);
+	color: #7ab2e8;
+	box-shadow: none;
+	transform: none;
+}
+.pushbot-body .pushbot-toggle-button.is-off {
+	background: rgba(239, 68, 68, .12);
+	color: #f1a9a9;
+	border-color: rgba(239, 68, 68, .35);
+	box-shadow: none;
+}
+/* alias tags (green on light) - inner-card chips */
+.pushbot-body .pushbot-alias-tag {
+	background: rgba(16, 185, 129, .15);
+	border-color: rgba(16, 185, 129, .4);
+	color: #9fe8cf;
+}
+/* send-test pill: keep its blue gradient but our primary blue family */
+.pushbot-body .pushbot-sendtest-btn {
+	background: linear-gradient(135deg, rgb(52, 140, 212), rgb(36, 116, 182));
+	box-shadow: none;
+}
+/* footer action row: secondary buttons = theme neutral */
+.pushbot-body .pushbot-preview-btn {
+	background: #3b4651;
+	border-color: #424e5a;
+	color: #d6dde5;
+	box-shadow: none;
+}
+.pushbot-body .pushbot-preview-btn:hover {
+	background: #46535f;
+	border-color: #526170;
+	color: #e6edf4;
+}
+.pushbot-body .pushbot-save-btn {
+	background: linear-gradient(135deg, rgb(52, 140, 212), rgb(64, 92, 181));
+	box-shadow: none;
+}
+.pushbot-body .pushbot-save-btn:hover {
+	background: linear-gradient(135deg, rgb(64, 154, 226), rgb(78, 108, 198));
+}
+/* OTA button inside the version toast: translucent-on-dark */
+.pushbot-body .pushbot-ota-btn {
+	background: rgba(255, 255, 255, .08);
+	border-color: rgba(255, 255, 255, .25);
+}
+/* log panel + client table: themed surfaces */
+.pushbot-body .pushbot-log-header,
+.pushbot-body .pushbot-log-btn,
+.pushbot-body .pushbot-log-content {
+	background: #2b343d;
+	border-color: #424e5a;
+	color: #94a0ad;
+}
+.pushbot-body .pushbot-log-btn {
+	background: #3b4651;
+	color: #d6dde5;
+}
+.pushbot-body .pushbot-log-btn:hover,
+.pushbot-body .pushbot-log-btn.is-on {
+	background: #46535f;
+	color: #e6edf4;
+}
+.pushbot-body .pushbot-log-switch-track {
+	background: #424e5a;
+}
+.pushbot-body .pushbot-log-switch input:checked + .pushbot-log-switch-track {
+	background: rgb(52, 140, 212);
+}
+.pushbot-body .pushbot-log-content pre {
+	color: #c0cbd4;
+}
+.pushbot-body .pushbot-client-table thead th {
+	color: #94a0ad;
+	border-bottom-color: #424e5a;
+	background: #2b343d;
+}
+.pushbot-body .pushbot-client-table tbody td {
+	color: #d6dde5;
+	border-bottom-color: rgba(66, 78, 90, .5);
+}
+.pushbot-body .pushbot-client-table tbody tr:hover td {
+	background: rgba(66, 78, 90, .35);
+}
+/* preview/reset/confirm modals (pb-preview-*): these overlays are appended
+   directly to document.body by the app's JS (NOT inside .pushbot-body), and
+   the app's inline <style> loads after ng.css - equal specificity loses.
+   Prefix with body > (0,1,1 beats 0,1,0) to win the cascade. */
+body > .pb-preview-overlay {
+	background: rgba(0, 0, 0, .5);
+}
+body > .pb-preview-overlay .pb-preview-box {
+	background: #36404a;
+	border: 1px solid #424e5a;
+	color: #d6dde5;
+	box-shadow: 0 25px 60px rgba(0, 0, 0, .5);
+}
+body > .pb-preview-overlay .pb-preview-title {
+	color: #d6dde5;
+	border-bottom-color: #424e5a;
+}
+body > .pb-preview-overlay .pb-preview-empty,
+body > .pb-preview-overlay .pb-pv-arrow,
+body > .pb-preview-overlay .pb-pv-off,
+body > .pb-preview-overlay .pb-pv-null,
+body > .pb-preview-overlay .pb-pv-arrsep {
+	color: #76838f;
+}
+body > .pb-preview-overlay .pb-pv-str {
+	color: #d6dde5;
+}
+body > .pb-preview-overlay .pb-preview-item {
+	border-bottom-color: rgba(66, 78, 90, .5);
+}
+body > .pb-preview-overlay .pb-preview-item-label {
+	color: #d6dde5;
+}
+body > .pb-preview-overlay .pb-preview-item-diff {
+	color: #94a0ad;
+}
+body > .pb-preview-overlay .pb-preview-btns {
+	border-top-color: #424e5a;
+}
+body > .pb-preview-overlay .pb-preview-btn {
+	background: #3b4651;
+	color: #d6dde5;
+}
+body > .pb-preview-overlay .pb-preview-btn-disc {
+	background: #3b4651;
+	color: #d6dde5;
+}
+body > .pb-preview-overlay .pb-preview-btn-disc:hover {
+	background: #46535f;
+	color: #e6edf4;
+}
+/* save toast overlay: also body-level, app tints it white frost */
+body > .pushbot-toast-overlay {
+	background: rgba(0, 0, 0, .5);
+}
+/* JS-built inline-styled confirm dialogs (pbCmConfirm / send-test confirm)
+   hard-code #64748b hint text via cssText - only !important beats inline */
+body > .pb-preview-overlay div[style*="#64748b"] {
+	color: #94a0ad !important;
+}
+/* JS-injected inputs (alias/tags/dnd rows, cron fields) style themselves
+   via cssText 'background: var(--pb-input-bg)' - inline style beats any
+   selector, so retarget the variable itself at the page root. The app
+   defaults it to rgba(255,255,255,.7) white. */
+.pushbot-body {
+	--pb-input-bg: #3b4651;
+}

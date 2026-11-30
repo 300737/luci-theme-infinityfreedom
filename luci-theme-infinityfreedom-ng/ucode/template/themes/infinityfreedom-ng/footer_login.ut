@@ -1,0 +1,61 @@
+{#
+	InfinityFreedom-NG (Next Generation) is a clean HTML5 theme for LuCI.
+
+	luci-theme-infinityfreedom-ng (ucode migration)
+	Copyright 2024 Eric <xiaoqingfengatgm@gmail.com>
+
+	Have a bug? Please create an issue here on GitHub!
+	https://github.com/xiaoqingfengATGH/luci-theme-infinityfreedom/issues
+
+	Licensed to the public under the Apache License 2.0
+-#}
+
+            </div> <!-- content -->
+        </div> <!-- content-page -->
+	</div> <!-- END wrapper -->
+
+	<script>
+	(function() {
+		/* app.min.js initializes in the header, before the login form exists.
+		   Bind this control after the form and keep it out of data-password
+		   handling so a later component initialization cannot double-toggle. */
+		var input = document.getElementById('password');
+		var toggle = document.getElementById('login-password-toggle');
+		if (!input || !toggle)
+			return;
+
+		function setVisible(visible) {
+			input.type = visible ? 'text' : 'password';
+			toggle.classList.toggle('show-password', visible);
+			toggle.setAttribute('aria-pressed', String(visible));
+			toggle.setAttribute('aria-label', toggle.getAttribute(visible ? 'data-hide-label' : 'data-show-label'));
+		}
+
+		toggle.addEventListener('click', function() {
+			setVisible(input.type === 'password');
+		});
+		input.form.addEventListener('reset', function() {
+			setVisible(false);
+		});
+	})();
+	</script>
+	<script>
+	jQuery(function()
+	{
+		if(jQuery("body").hasClass("authentication-bg")){
+			jQuery("footer.footer").addClass("footer-login")
+			jQuery("div.content-page").addClass("content-page-login")
+		}
+	})
+	</script>
+	<script>
+		jQuery(function(){
+			if(typeof(animation)!="undefined"){
+				animation.destroy();
+			}
+			jQuery("#loading_cover").hide()
+		})
+	</script>
+</body>
+
+</html>
